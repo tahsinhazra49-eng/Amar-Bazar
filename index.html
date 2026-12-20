@@ -2181,7 +2181,8 @@ $("#checkoutForm").addEventListener("submit", async (e) => {
   if (selectedProduct.category === "Food") { btn.innerHTML = label; btn.disabled = false; beginFoodPayment(orderData); return; }
 
   try {
-    await addDoc(collection(db, "orders"), orderData);
+    const newOrderRef = await addDoc(collection(db, "orders"), orderData);
+    notifyAdmin(newOrderRef.id);
     $("#checkoutContent").hidden = true;
     $("#successAnimation").classList.add("show");
     e.target.reset();
@@ -2193,6 +2194,21 @@ $("#checkoutForm").addEventListener("submit", async (e) => {
     btn.disabled = false;
   }
 });
+
+/* অ্যাডমিনকে পুশ নোটিফিকেশন পাঠানো (Vercel API → Firebase FCM) */
+const notifiedOrders = new Set();
+function notifyAdmin(orderId) {
+  if (!orderId || notifiedOrders.has(orderId)) return;
+  notifiedOrders.add(orderId);
+  try {
+    fetch("/api/notify-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch (e) {}
+}
 
 /* ==========================================================================
    লগ ইন / রেজিস্টার (Firebase Authentication)
@@ -2555,9 +2571,9 @@ async function submitPay() {
   const info = `পেমেন্ট: ${PAY_METHODS[pay.method].full} · TrxID: ${trx} · প্রেরক: ${num}`;
   const base = { ...pay.order, customDetails: `${pay.order.customDetails} | ${info}` };
   if (!pay.orderSaved) {
-    try { await setDoc(pay.orderRef, { ...base, paymentMethod: pay.method, paymentTrx: trx, paymentSender: num, paymentStatus: "যাচাই চলছে" }); pay.orderSaved = true; }
+    try { await setDoc(pay.orderRef, { ...base, paymentMethod: pay.method, paymentTrx: trx, paymentSender: num, paymentStatus: "যাচাই চলছে" }); pay.orderSaved = true; notifyAdmin(pay.orderRef.id); }
     catch (e1) {
-      try { await setDoc(pay.orderRef, base); pay.orderSaved = true; }
+      try { await setDoc(pay.orderRef, base); pay.orderSaved = true; notifyAdmin(pay.orderRef.id); }
       catch (e2) { saveFailed = true; }
     }
   } else {
