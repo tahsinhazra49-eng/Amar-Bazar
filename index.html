@@ -630,6 +630,29 @@ textarea.input{resize:vertical;min-height:70px}
 .pay-paste input{padding-right:96px;font-weight:700;text-transform:uppercase}
 .pay-paste button{position:absolute;right:7px;top:50%;transform:translateY(-50%);border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 11px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
 .order-pay{margin-top:3px;font-size:12px;color:#7a4b00;font-weight:600}
+
+/* ===== Login / Register ===== */
+#authModal [hidden]{display:none!important}
+.auth-hero{text-align:center;padding:4px 0 14px}
+.auth-hero .ah-ic{width:60px;height:60px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:var(--yellow);color:var(--ink);font-size:30px;box-shadow:0 10px 24px -10px rgba(251,182,20,.8)}
+.auth-hero h3{font-size:18px;font-weight:800;margin:0 0 4px}
+.auth-hero p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eef0f4;border-radius:12px;padding:4px;margin-bottom:16px}
+.auth-tabs button{padding:10px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted);transition:.15s}
+.auth-tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(16,24,40,.12)}
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border-radius:12px;border:1.5px solid #d8dce4;background:#fff;font-weight:700;font-size:15px;transition:background-color .15s,box-shadow .15s}
+.btn-google:hover{background:#f8f9fb;box-shadow:0 4px 14px -6px rgba(16,24,40,.25)}
+.btn-google svg{width:20px;height:20px;flex:none}
+.auth-or{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:12.5px}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-err{background:#fdecec;border:1px solid #f8d4d2;color:#b42318;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.6;margin-bottom:12px}
+.auth-ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.6;margin-bottom:12px}
+.auth-link{display:block;margin:12px auto 0;font-size:13px;font-weight:600;color:#8a5b00;text-decoration:underline;text-underline-offset:3px}
+.auth-note{font-size:12px;color:var(--muted);text-align:center;line-height:1.6;margin-top:14px}
+.acct{margin:4px 6px 8px;padding:14px;border-radius:14px;background:#f6f8fc;border:1px solid var(--line)}
+.acct b{display:block;font-size:15px;line-height:1.4}
+.acct small{display:block;color:var(--muted);font-size:12.5px;margin:2px 0 10px;word-break:break-all}
+.acct .btn{width:100%;padding:11px 16px;font-size:14px}
 </style>
 </head>
 
@@ -913,6 +936,7 @@ var iv=setInterval(check,120);setTimeout(hide,MAX);})();
     <h2>আমাদের বাজার</h2>
     <button data-action="close-sidebar" aria-label="মেনু বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
+  <div class="acct" id="sideAccount"></div>
   <nav class="side-list" id="sideList"></nav>
 </aside>
 
@@ -989,12 +1013,53 @@ var iv=setInterval(check,120);setTimeout(hide,MAX);})();
   </div>
 </div>
 
+<!-- ======================= Login / Register ======================= -->
+<div class="overlay modal-sheet" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="authTitle">লগ ইন / রেজিস্টার</h2>
+      <button data-action="close-modal" data-modal="authModal" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="auth-hero">
+        <div class="ah-ic" aria-hidden="true">🛍️</div>
+        <h3>অর্ডার করতে অ্যাকাউন্ট লাগবে</h3>
+        <p>লগ ইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন। এতে আপনার সব অর্ডার এক জায়গায় দেখতে পারবেন।</p>
+      </div>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" role="tab" id="tabLogin" aria-selected="true" data-auth-tab="login">লগ ইন</button>
+        <button type="button" role="tab" id="tabReg" aria-selected="false" data-auth-tab="register">রেজিস্টার</button>
+      </div>
+      <button type="button" class="btn-google" id="googleBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.9 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg> Google দিয়ে চালিয়ে যান</button>
+      <div class="auth-or">অথবা ইমেইল দিয়ে</div>
+      <div class="auth-err" id="authErr" role="alert" hidden></div>
+      <div class="auth-ok" id="authOk" hidden></div>
+
+      <form id="loginForm" novalidate>
+        <label class="field"><span>ইমেইল *</span><input type="email" id="loginEmail" class="input" required autocomplete="email" placeholder="example@gmail.com"></label>
+        <label class="field"><span>পাসওয়ার্ড *</span><input type="password" id="loginPass" class="input" required autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড"></label>
+        <button type="submit" class="btn btn-yellow submit" id="loginBtn"><span>লগ ইন করুন</span></button>
+        <button type="button" class="auth-link" id="forgotBtn">পাসওয়ার্ড ভুলে গেছেন?</button>
+      </form>
+
+      <form id="regForm" novalidate hidden>
+        <label class="field"><span>আপনার নাম *</span><input type="text" id="regName" class="input" required autocomplete="name" placeholder="পুরো নাম"></label>
+        <label class="field"><span>মোবাইল নম্বর *</span><input type="tel" id="regPhone" class="input" required inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="যেমন: 01XXXXXXXXX"></label>
+        <label class="field"><span>ইমেইল *</span><input type="email" id="regEmail" class="input" required autocomplete="email" placeholder="example@gmail.com"></label>
+        <label class="field"><span>পাসওয়ার্ড * (কমপক্ষে ৬ অক্ষর)</span><input type="password" id="regPass" class="input" required minlength="6" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড"></label>
+        <button type="submit" class="btn btn-yellow submit" id="regBtn"><span>অ্যাকাউন্ট খুলুন</span></button>
+      </form>
+      <p class="auth-note">লগ ইন করলে আপনি আমাদের শর্তে রাজি আছেন বলে ধরা হবে। আপনার তথ্য শুধু অর্ডারের কাজে ব্যবহার হবে।</p>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getFirestore, collection, getDocs, addDoc, query, where, serverTimestamp, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+import { getAuth, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
 /* ==========================================================================
    Firebase
@@ -1010,6 +1075,7 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const mainAuth = getAuth(app);
 
 /* ==========================================================================
    সাইটের সেটিংস — এখান থেকেই বেশিরভাগ কিছু বদলাতে পারবেন
@@ -1152,7 +1218,7 @@ const safeHistory = (method, st, url) => {
 const urlForView = (v) => (v.page === "category" ? catPath(v.cat) : ROUTE.base);
 safeHistory("replaceState", routeKey ? { page: "category", cat: routeKey } : { page: "home" });
 const pushNewState = (st) => history.pushState(st, "", "");
-const MODALS = ["imageModal", "checkoutModal", "ordersModal"];
+const MODALS = ["imageModal", "checkoutModal", "ordersModal", "authModal"];
 let lastFocus = null;
 
 const sidebarOpen = () => $("#sidebar").classList.contains("is-open");
@@ -1492,7 +1558,7 @@ document.addEventListener("click", (e) => {
   if (!t) return;
   const { action, id, cat, modal } = t.dataset;
   switch (action) {
-    case "order": openCheckoutModal(id); break;
+    case "order": requireLogin(() => { openCheckoutModal(id); prefillCheckout(); }); break;
     case "zoom": {
       const p = allProducts.find((x) => x.id === id);
       if (p) { $("#zoomedImage").src = p.imageUrl; $("#zoomedImage").alt = p.name; openModal("imageModal"); }
@@ -1524,8 +1590,8 @@ document.addEventListener("click", (e) => {
       break;
     case "open-sidebar": openSidebar(); break;
     case "close-sidebar": closeSidebar(); break;
-    case "open-orders": openModal("ordersModal"); loadOrders(); break;
-    case "open-orders-side": closeSidebarSilently(); openModal("ordersModal"); loadOrders(); break;
+    case "open-orders": requireLogin(() => { openModal("ordersModal"); loadOrders(); }); break;
+    case "open-orders-side": closeSidebarSilently(); requireLogin(() => { openModal("ordersModal"); loadOrders(); }); break;
     case "goto": closeSidebarSilently(); document.getElementById(t.dataset.target)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); break;
     case "close-modal": closeModal(modal); break;
     case "close-success": closeModal("checkoutModal"); loadOrders(); break;
@@ -2126,6 +2192,153 @@ $("#checkoutForm").addEventListener("submit", async (e) => {
     btn.innerHTML = label;
     btn.disabled = false;
   }
+});
+
+/* ==========================================================================
+   লগ ইন / রেজিস্টার (Firebase Authentication)
+   ========================================================================== */
+let currentUser = null;
+let afterLogin = null;
+const guestDeviceId = deviceId;
+const profGet = (uid) => { try { return JSON.parse(safeGet("pg_profile_" + uid) || "{}"); } catch { return {}; } };
+const profSet = (uid, o) => safeSet("pg_profile_" + uid, JSON.stringify({ ...profGet(uid), ...o }));
+
+function authMsg(kind, text) {
+  $("#authErr").hidden = true; $("#authOk").hidden = true;
+  if (!text) return;
+  const el = $(kind === "ok" ? "#authOk" : "#authErr");
+  el.textContent = text; el.hidden = false;
+}
+function authErrText(e) {
+  const c = (e && e.code) || "";
+  const m = {
+    "auth/invalid-email": "ইমেইল ঠিকানাটি সঠিক নয়।",
+    "auth/missing-email": "ইমেইল ঠিকানা দিন।",
+    "auth/user-not-found": "এই ইমেইলে কোনো অ্যাকাউন্ট নেই। রেজিস্টার করুন।",
+    "auth/wrong-password": "পাসওয়ার্ড ভুল হয়েছে।",
+    "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড ভুল হয়েছে।",
+    "auth/invalid-login-credentials": "ইমেইল অথবা পাসওয়ার্ড ভুল হয়েছে।",
+    "auth/email-already-in-use": "এই ইমেইলে আগেই অ্যাকাউন্ট খোলা আছে। লগ ইন করুন।",
+    "auth/weak-password": "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।",
+    "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+    "auth/network-request-failed": "ইন্টারনেট সংযোগ দেখুন, তারপর আবার চেষ্টা করুন।",
+    "auth/popup-closed-by-user": "Google লগ ইন বাতিল হয়েছে।",
+    "auth/cancelled-popup-request": "Google লগ ইন বাতিল হয়েছে।",
+    "auth/unauthorized-domain": "এই ডোমেইন Firebase-এ অনুমোদিত নয় (Authentication → Settings → Authorized domains)।",
+    "auth/operation-not-allowed": "এই লগ ইন পদ্ধতি Firebase-এ চালু করা নেই।",
+  };
+  return m[c] || "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+}
+function setAuthTab(tab) {
+  const reg = tab === "register";
+  $("#loginForm").hidden = reg; $("#regForm").hidden = !reg;
+  $("#tabLogin").setAttribute("aria-selected", String(!reg));
+  $("#tabReg").setAttribute("aria-selected", String(reg));
+  $("#authTitle").textContent = reg ? "নতুন অ্যাকাউন্ট খুলুন" : "লগ ইন করুন";
+  authMsg();
+}
+function openAuth(tab = "login") { setAuthTab(tab); openModal("authModal"); }
+function requireLogin(cb) {
+  if (currentUser) { cb(); return; }
+  afterLogin = cb;
+  openAuth("login");
+}
+// লগ ইন সফল হলে মোডাল চুপচাপ বন্ধ করে আগের কাজটা চালু করি (ব্যাক বাটন ঠিক থাকে)
+function finishLogin() {
+  const el = $("#authModal");
+  if (el.classList.contains("is-open")) {
+    el.classList.remove("is-open"); syncLock();
+    if (history.state && history.state.page === "modal") { const v = viewState(); safeHistory("replaceState", v, urlForView(v)); }
+  }
+  const cb = afterLogin; afterLogin = null;
+  if (cb) setTimeout(cb, 120);
+}
+function prefillCheckout() {
+  if (!currentUser) return;
+  const p = profGet(currentUser.uid);
+  const n = $("#customerName"), ph = $("#customerPhone");
+  if (n && !n.value) n.value = currentUser.displayName || p.name || "";
+  if (ph && !ph.value) ph.value = p.phone || "";
+}
+function updateAuthUI() {
+  const box = $("#sideAccount");
+  if (currentUser) {
+    const nm = currentUser.displayName || profGet(currentUser.uid).name || "আমার অ্যাকাউন্ট";
+    box.innerHTML = `<b>👤 ${esc(nm)}</b><small>${esc(currentUser.email || "")}</small><button class="btn btn-outline" id="logoutBtn">লগ আউট</button>`;
+    $("#logoutBtn").onclick = async () => { try { await signOut(mainAuth); showToast("লগ আউট হয়েছে"); } catch {} closeSidebarSilently(); };
+  } else {
+    box.innerHTML = `<b>স্বাগতম!</b><small>অর্ডার করতে লগ ইন বা রেজিস্টার করুন</small><button class="btn btn-yellow" id="sideLoginBtn">লগ ইন / রেজিস্টার</button>`;
+    $("#sideLoginBtn").onclick = () => { closeSidebarSilently(); openAuth("login"); };
+  }
+}
+onAuthStateChanged(mainAuth, (u) => {
+  currentUser = u;
+  deviceId = u ? "u_" + u.uid : guestDeviceId;
+  updateAuthUI();
+  if (u) { loadOrders(); } else { const b = $("#orderBadge"); if (b) b.hidden = true; $("#ordersList").innerHTML = ""; }
+});
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-auth-tab]");
+  if (t) setAuthTab(t.dataset.authTab);
+});
+
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); authMsg();
+  const email = $("#loginEmail").value.trim(), pass = $("#loginPass").value;
+  if (!email || !pass) { authMsg("err", "ইমেইল ও পাসওয়ার্ড দিন।"); return; }
+  const btn = $("#loginBtn"), label = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = `<span class="spin" aria-hidden="true"></span> অপেক্ষা করুন...`;
+  try { await signInWithEmailAndPassword(mainAuth, email, pass); e.target.reset(); showToast("লগ ইন সফল হয়েছে ✅"); finishLogin(); }
+  catch (er) { authMsg("err", authErrText(er)); }
+  finally { btn.disabled = false; btn.innerHTML = label; }
+});
+
+$("#regForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); authMsg();
+  const name = $("#regName").value.trim(), phone = $("#regPhone").value.trim().replace(/\s/g, "");
+  const email = $("#regEmail").value.trim(), pass = $("#regPass").value;
+  if (name.length < 2) { authMsg("err", "আপনার নাম লিখুন।"); return; }
+  if (!/^01[3-9]\d{8}$/.test(phone)) { authMsg("err", "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01XXXXXXXXX)।"); return; }
+  if (!email) { authMsg("err", "ইমেইল দিন।"); return; }
+  if (pass.length < 6) { authMsg("err", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।"); return; }
+  const btn = $("#regBtn"), label = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = `<span class="spin" aria-hidden="true"></span> অপেক্ষা করুন...`;
+  try {
+    const cred = await createUserWithEmailAndPassword(mainAuth, email, pass);
+    try { await updateProfile(cred.user, { displayName: name }); } catch {}
+    profSet(cred.user.uid, { name, phone });
+    currentUser = mainAuth.currentUser; deviceId = "u_" + cred.user.uid; updateAuthUI();
+    // সার্ভারে প্রোফাইল রাখার চেষ্টা (rules অনুমতি না দিলে চুপচাপ বাদ যাবে, অ্যাকাউন্টে প্রভাব নেই)
+    try { await setDoc(doc(db, "users", cred.user.uid), { name, phone, email, createdAt: serverTimestamp() }); } catch {}
+    e.target.reset(); showToast("অ্যাকাউন্ট তৈরি হয়েছে 🎉"); finishLogin();
+  } catch (er) { authMsg("err", authErrText(er)); }
+  finally { btn.disabled = false; btn.innerHTML = label; }
+});
+
+$("#googleBtn").addEventListener("click", async () => {
+  authMsg();
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  try { await signInWithPopup(mainAuth, provider); showToast("লগ ইন সফল হয়েছে ✅"); finishLogin(); }
+  catch (er) {
+    if (er.code === "auth/popup-blocked" || er.code === "auth/operation-not-supported-in-this-environment") {
+      try { await signInWithRedirect(mainAuth, provider); } catch (er2) { authMsg("err", authErrText(er2)); }
+    } else authMsg("err", authErrText(er));
+  }
+});
+
+$("#forgotBtn").addEventListener("click", async () => {
+  authMsg();
+  const email = $("#loginEmail").value.trim();
+  if (!email) { authMsg("err", "উপরে আপনার ইমেইল লিখে তারপর চাপুন।"); return; }
+  try { await sendPasswordResetEmail(mainAuth, email); authMsg("ok", "পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে (স্প্যাম ফোল্ডারও দেখুন)।"); }
+  catch (er) { authMsg("err", authErrText(er)); }
+});
+
+// অর্ডারের সময় দেওয়া ফোন নম্বর পরের বারের জন্য মনে রাখি
+$("#checkoutForm").addEventListener("submit", () => {
+  if (currentUser) profSet(currentUser.uid, { phone: $("#customerPhone").value, name: $("#customerName").value });
 });
 
 /* ==========================================================================
