@@ -556,7 +556,9 @@ textarea.input{resize:vertical;min-height:70px}
 .hero-dot.on{width:26px;background:var(--yellow)}
 .promo.is-link{cursor:pointer}
 /* ব্যানারের ছবির অনুপাত অনুযায়ী উচ্চতা — মোবাইল/ডেস্কটপ দুই জায়গাতেই ছবি পুরো দেখাবে */
-.slide-offer.slide-ar{min-height:0!important;aspect-ratio:var(--ar);max-height:min(80vh,680px)}
+.slide-offer.slide-ar{min-height:0!important;aspect-ratio:var(--ar);width:100%;max-width:none;justify-self:stretch;align-self:stretch;max-height:none}
+.hero{width:100%}
+@media (min-width:1500px){.slide-offer.slide-ar{max-height:820px}}
 .slide-offer.slide-ar:not(.slide-imgonly){min-height:230px!important}
 @media (max-width:720px){
   .hero-nav{top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}
