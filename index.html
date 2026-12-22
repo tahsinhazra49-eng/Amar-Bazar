@@ -656,6 +656,21 @@ textarea.input{resize:vertical;min-height:70px}
 .acct small{display:block;color:var(--muted);font-size:12.5px;margin:2px 0 10px;word-break:break-all}
 .acct .btn{width:100%;padding:11px 16px;font-size:14px}
 </style>
+<style id="cart-css">
+.ci{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ci img{width:58px;height:58px;border-radius:10px;object-fit:cover;flex:none;background:#eef0f4}
+.ci .t{flex:1;min-width:0}
+.ci h4{font-size:14px;margin:0 0 2px}
+.ci .d{font-size:12px;color:#667085;line-height:1.4}
+.ci .p{font-size:13px;font-weight:700;margin-top:2px}
+.ci .q{display:flex;align-items:center;gap:8px;margin-top:6px}
+.ci .q button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;line-height:1;cursor:pointer}
+.ci .rm{border:0;background:transparent;color:#d92d20;font-size:12px;cursor:pointer;margin-left:6px}
+#cartItems{margin-bottom:14px}
+.cart-done{text-align:center;padding:20px 8px}
+.cart-done .big{font-size:56px}
+.cart-done .oid{font-size:26px;font-weight:800;letter-spacing:2px;margin:6px 0 12px;user-select:all}
+</style>
 </head>
 
 <body>
@@ -681,6 +696,7 @@ var iv=setInterval(check,120);setTimeout(hide,MAX);})();
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
     <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
@@ -754,8 +770,11 @@ var iv=setInterval(check,120);setTimeout(hide,MAX);})();
       <button class="icon-btn" id="wishBtn" data-action="wish-view" aria-label="পছন্দের তালিকা" aria-pressed="false">
         <svg class="i"><use href="#i-heart"/></svg><span class="badge-dot" id="wishBadge" hidden>0</span>
       </button>
+      <button class="icon-btn" data-action="open-cart" aria-label="আমার কার্ট">
+        <svg class="i"><use href="#i-bag"/></svg><span class="badge-dot" id="cartBadge" hidden>0</span>
+      </button>
       <button class="icon-btn" data-action="open-orders" aria-label="আমার অর্ডারসমূহ">
-        <svg class="i"><use href="#i-cart"/></svg><span class="badge-dot" id="orderBadge" hidden>0</span>
+        <svg class="i"><use href="#i-box"/></svg><span class="badge-dot" id="orderBadge" hidden>0</span>
       </button>
       <button class="icon-btn" data-action="open-sidebar" aria-label="প্রোফাইল মেনু"><svg class="i"><use href="#i-user"/></svg></button>
     </div>
@@ -948,6 +967,52 @@ var iv=setInterval(check,120);setTimeout(hide,MAX);})();
   <img id="zoomedImage" src="" alt="">
 </div>
 
+<!-- ======================= Cart ======================= -->
+<div class="overlay modal-sheet" id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="cartTitle">আমার কার্ট</h2>
+      <button data-action="close-modal" data-modal="cartModal" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="center-msg" id="cartEmpty" hidden>কার্ট খালি<br><small>প্রোডাক্টে “অর্ডার করুন” চেপে “কার্টে যোগ করুন” চাপুন। যেকোনো ক্যাটাগরির জিনিস একসাথে নেওয়া যাবে।</small></div>
+      <div id="cartBody">
+        <div id="cartItems"></div>
+        <div class="panel">
+          <label class="field" style="margin:0"><span><svg class="i"><use href="#i-pin"/></svg>ডেলিভারি এলাকা</span>
+            <select id="cartArea" class="select">
+              <option value="30">পৌরসভার ভিতরে (30 টাকা)</option>
+              <option value="50" selected>পৌরসভার বাইরে (50 টাকা)</option>
+            </select>
+          </label>
+          <div class="row" style="margin-top:12px"><span class="lbl">পণ্যের মূল্য</span><b id="cartSubtotal">৳0</b></div>
+          <div class="row"><span class="lbl">ডেলিভারি চার্জ (একবারই)</span><b id="cartDelivery">৳50</b></div>
+          <div class="row total"><span>সর্বমোট</span><span class="val" id="cartTotal">৳0</span></div>
+        </div>
+        <form id="cartForm">
+          <label class="field"><span>আপনার নাম *</span><input type="text" id="cartName" class="input" required autocomplete="name" placeholder="পুরো নাম"></label>
+          <label class="field"><span>মোবাইল নম্বর *</span><input type="tel" id="cartPhone" class="input" required pattern="[0-9]{11}" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="যেমন: 01XXXXXXXXX"></label>
+          <label class="field"><span>ডেলিভারি ঠিকানা *</span><textarea id="cartAddress" class="input" required rows="2" autocomplete="street-address" placeholder="গ্রাম/মহল্লা, থানা, জেলা"></textarea></label>
+          <div class="food-notice" id="cartFoodNotice" hidden>
+            <b>🍛 ফুড আইটেমের নিয়ম</b>
+            কার্টে ফুড আইটেম থাকলে <u>পুরো অর্ডারের পেমেন্ট আগে করতে হবে</u> এবং ফুড আইটেম <u>বাতিল বা রিটার্ন করা যাবে না</u>।
+            <label class="chk"><input type="checkbox" id="cartFoodAgree"> আমি নিয়মটি পড়েছি এবং রাজি আছি</label>
+          </div>
+          <button type="submit" class="btn btn-yellow submit" id="cartSubmitBtn"><svg class="i"><use href="#i-check"/></svg><span id="cartSubmitLabel">অর্ডার সাবমিট করুন</span></button>
+        </form>
+      </div>
+      <div class="cart-done" id="cartDone" hidden>
+        <div class="big">✅</div>
+        <h3>অর্ডার সফল হয়েছে!</h3>
+        <p>আপনার অর্ডার আইডি</p>
+        <div class="oid" id="cartDoneId"></div>
+        <p>ডেলিভারির সময় এই আইডিটি বলবেন। আমরা খুব দ্রুত আপনার সাথে যোগাযোগ করব।</p>
+        <button class="btn btn-dark" data-action="close-modal" data-modal="cartModal">ঠিক আছে</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ======================= Checkout ======================= -->
 <div class="overlay modal-sheet" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
   <div class="sheet">
@@ -987,6 +1052,7 @@ var iv=setInterval(check,120);setTimeout(hide,MAX);})();
           ফুড আইটেম অর্ডার করার পর <u>বাতিল (Cancel) বা রিটার্ন করা যাবে না</u>। অর্ডার নিশ্চিত করতে আগে পেমেন্ট সম্পন্ন করতে হবে।
           <label class="chk"><input type="checkbox" id="foodAgree"> আমি নিয়মটি পড়েছি এবং রাজি আছি</label>
         </div>
+        <button type="button" class="btn btn-dark submit" id="addCartBtn" style="margin-bottom:10px"><svg class="i"><use href="#i-bag"/></svg><span>কার্টে যোগ করুন</span></button>
         <button type="submit" class="btn btn-yellow submit" id="submitBtn"><svg class="i"><use href="#i-check"/></svg><span id="submitLabel">অর্ডার সাবমিট করুন</span></button>
       </form>
     </div>
@@ -996,6 +1062,7 @@ var iv=setInterval(check,120);setTimeout(hide,MAX);})();
     <div class="success" id="successAnimation">
       <lottie-player src="https://assets8.lottiefiles.com/packages/lf20_6sxyjynd.json" background="transparent" speed="1" style="width:190px;height:190px" loop autoplay></lottie-player>
       <h3>অর্ডার সফল হয়েছে!</h3>
+      <p id="successOrderId" style="font-size:16px"></p>
       <p>আপনার অর্ডারটি গ্রহণ করা হয়েছে। আমরা খুব দ্রুত আপনার সাথে যোগাযোগ করব।</p>
       <button class="btn btn-dark" data-action="close-success">ঠিক আছে</button>
     </div>
@@ -1220,7 +1287,7 @@ const safeHistory = (method, st, url) => {
 const urlForView = (v) => (v.page === "category" ? catPath(v.cat) : ROUTE.base);
 safeHistory("replaceState", routeKey ? { page: "category", cat: routeKey } : { page: "home" });
 const pushNewState = (st) => history.pushState(st, "", "");
-const MODALS = ["imageModal", "checkoutModal", "ordersModal", "authModal"];
+const MODALS = ["imageModal", "cartModal", "checkoutModal", "ordersModal", "authModal"];
 let lastFocus = null;
 
 const sidebarOpen = () => $("#sidebar").classList.contains("is-open");
@@ -1592,6 +1659,7 @@ document.addEventListener("click", (e) => {
       break;
     case "open-sidebar": openSidebar(); break;
     case "close-sidebar": closeSidebar(); break;
+    case "open-cart": requireLogin(() => { openCart(); }); break;
     case "open-orders": requireLogin(() => { openModal("ordersModal"); loadOrders(); }); break;
     case "open-orders-side": closeSidebarSilently(); requireLogin(() => { openModal("ordersModal"); loadOrders(); }); break;
     case "goto": closeSidebarSilently(); document.getElementById(t.dataset.target)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); break;
@@ -2115,6 +2183,44 @@ function updateTotalPrice() {
 }
 $("#deliveryChargeSelect").addEventListener("change", updateTotalPrice);
 
+function collectItem(q = quantity) {
+  let baseUnitPrice = Number(selectedProduct.price);
+  let customDetails = `পরিমাণ: ${q} পিস`;
+
+  if (selectedProduct.category === "Grocery") {
+    const gs = $("#grocerySize");
+    if (gs) {
+      baseUnitPrice = Number(gs.options[gs.selectedIndex].getAttribute("data-price")) || baseUnitPrice;
+      customDetails = `মাপ: ${gs.value}, পিস: ${q}`;
+    } else {
+      const gUnit = $("#groceryUnit")?.value || "";
+      const gNote = $("#groceryNote")?.value || "";
+      customDetails = `মাপ: ${gNote} ${gUnit} (পিস: ${q})`;
+    }
+  } else if (selectedProduct.category === "Cosmetics") {
+    const cs = $("#cosmeticsSize");
+    const su = selectedProduct.sellUnit;
+    customDetails = cs ? `${selectedProduct.sizeLabel || "সাইজ"}: ${cs.value}, পিস: ${q}` : (su ? `পরিমাণ: ${q} ${su}` : `পিস: ${q}`);
+  } else if (selectedProduct.category === "Food") {
+    const fs = $("#foodSize");
+    if (fs) {
+      baseUnitPrice = Number(fs.options[fs.selectedIndex].getAttribute("data-price")) || baseUnitPrice;
+      customDetails = `পরিবেশন: ${fs.value}, পিস: ${q}`;
+    }
+  } else if (selectedProduct.category === "Electronics") {
+    const ec = $("#electronicsColor");
+    const note = $("#generalNote")?.value || "";
+    customDetails = ec ? `কালার: ${ec.value}, পিস: ${q}` : (note ? `নোট: ${note}, পিস: ${q}` : `পরিমাণ: ${q} পিস`);
+  } else {
+    const note = $("#generalNote")?.value || "";
+    customDetails = note ? `নোট: ${note}, পিস: ${q}` : `পরিমাণ: ${q} পিস`;
+  }
+
+  if (selectedStyle) customDetails += `, কালার/ডিজাইন: ${selectedStyle.name}`;
+
+  return { baseUnitPrice, customDetails };
+}
+
 $("#checkoutForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = $("#submitBtn");
@@ -2125,42 +2231,11 @@ $("#checkoutForm").addEventListener("submit", async (e) => {
   const deliveryFee = Number($("#deliveryChargeSelect").value);
   const deliveryAreaText = deliveryFee === 30 ? "পৌরসভার ভিতরে" : "পৌরসভার বাইরে";
 
-  let baseUnitPrice = Number(selectedProduct.price);
-  let customDetails = `পরিমাণ: ${quantity} পিস`;
-
-  if (selectedProduct.category === "Grocery") {
-    const gs = $("#grocerySize");
-    if (gs) {
-      baseUnitPrice = Number(gs.options[gs.selectedIndex].getAttribute("data-price")) || baseUnitPrice;
-      customDetails = `মাপ: ${gs.value}, পিস: ${quantity}`;
-    } else {
-      const gUnit = $("#groceryUnit")?.value || "";
-      const gNote = $("#groceryNote")?.value || "";
-      customDetails = `মাপ: ${gNote} ${gUnit} (পিস: ${quantity})`;
-    }
-  } else if (selectedProduct.category === "Cosmetics") {
-    const cs = $("#cosmeticsSize");
-    const su = selectedProduct.sellUnit;
-    customDetails = cs ? `${selectedProduct.sizeLabel || "সাইজ"}: ${cs.value}, পিস: ${quantity}` : (su ? `পরিমাণ: ${quantity} ${su}` : `পিস: ${quantity}`);
-  } else if (selectedProduct.category === "Food") {
-    const fs = $("#foodSize");
-    if (fs) {
-      baseUnitPrice = Number(fs.options[fs.selectedIndex].getAttribute("data-price")) || baseUnitPrice;
-      customDetails = `পরিবেশন: ${fs.value}, পিস: ${quantity}`;
-    }
-  } else if (selectedProduct.category === "Electronics") {
-    const ec = $("#electronicsColor");
-    const note = $("#generalNote")?.value || "";
-    customDetails = ec ? `কালার: ${ec.value}, পিস: ${quantity}` : (note ? `নোট: ${note}, পিস: ${quantity}` : `পরিমাণ: ${quantity} পিস`);
-  } else {
-    const note = $("#generalNote")?.value || "";
-    customDetails = note ? `নোট: ${note}, পিস: ${quantity}` : `পরিমাণ: ${quantity} পিস`;
-  }
-
-  if (selectedStyle) customDetails += `, কালার/ডিজাইন: ${selectedStyle.name}`;
+  const { baseUnitPrice, customDetails } = collectItem();
 
   const orderData = {
     deviceId,
+    orderId: genOrderId(),
     productId: selectedProduct.id,
     productName: selectedProduct.name,
     productImage: selectedStyle?.image || selectedProduct.imageUrl,
@@ -2180,11 +2255,12 @@ $("#checkoutForm").addEventListener("submit", async (e) => {
     ...(CONFIG.saveCampaignToOrders && campaign ? { campaign } : {}),
   };
 
-  if (selectedProduct.category === "Food") { btn.innerHTML = label; btn.disabled = false; beginFoodPayment(orderData); return; }
+  if (selectedProduct.category === "Food") { btn.innerHTML = label; btn.disabled = false; pay.fromCart = false; beginFoodPayment(orderData); return; }
 
   try {
-    const newOrderRef = await addDoc(collection(db, "orders"), orderData);
+    const newOrderRef = await saveOrder(orderData);
     notifyAdmin(newOrderRef.id);
+    $("#successOrderId").innerHTML = `অর্ডার আইডি: <b>${esc(orderData.orderId)}</b>`;
     $("#checkoutContent").hidden = true;
     $("#successAnimation").classList.add("show");
     e.target.reset();
@@ -2196,6 +2272,161 @@ $("#checkoutForm").addEventListener("submit", async (e) => {
     btn.disabled = false;
   }
 });
+
+/* ==========================================================================
+   অর্ডার আইডি + অর্ডার সংরক্ষণ (রুলসে নতুন ফিল্ড না থাকলে পুরনো ধাঁচে সেভ হবে)
+   ========================================================================== */
+const genOrderId = () => {
+  const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let id = "";
+  for (const b of crypto.getRandomValues(new Uint8Array(6))) id += a[b % a.length];
+  return "KP-" + id;
+};
+function legacyOrder(d) {
+  const { orderId, items, subtotal, ...rest } = d;
+  return orderId ? { ...rest, customDetails: `অর্ডার আইডি: ${orderId} | ${rest.customDetails || ""}` } : rest;
+}
+async function saveOrder(data) {
+  try { return await addDoc(collection(db, "orders"), data); }
+  catch (e) {
+    if (!e || e.code !== "permission-denied") throw e;
+    return await addDoc(collection(db, "orders"), legacyOrder(data));
+  }
+}
+
+/* ==========================================================================
+   কার্ট — সব ক্যাটাগরির জিনিস একসাথে, একবারই ডেলিভারি চার্জ, একটাই অর্ডার আইডি
+   ========================================================================== */
+const QPH = "\u0001Q\u0001";
+let cart = (() => { try { const a = JSON.parse(safeGet("cart_v1") || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } })();
+const cartDetails = (it) => it.tpl.split(QPH).join(String(it.qty));
+function renderCartBadge() {
+  const b = $("#cartBadge"); if (!b) return;
+  const n = cart.reduce((x, i) => x + i.qty, 0);
+  b.textContent = n; b.hidden = !n;
+}
+function saveCart() { safeSet("cart_v1", JSON.stringify(cart)); renderCartBadge(); }
+function clearCart() { cart = []; saveCart(); }
+function cartTotals() {
+  const sub = cart.reduce((x, i) => x + i.unitPrice * i.qty, 0);
+  const fee = Number($("#cartArea").value) || 0;
+  return { sub, fee, total: sub + fee };
+}
+function renderCart() {
+  const has = cart.length > 0;
+  $("#cartEmpty").hidden = has; $("#cartBody").hidden = !has;
+  $("#cartItems").innerHTML = cart.map((it, i) => `
+    <div class="ci">
+      <img src="${esc(it.image || "")}" alt="" loading="lazy">
+      <div class="t">
+        <h4>${esc(it.name)}</h4>
+        <div class="d">${esc(cartDetails(it))}</div>
+        <div class="p">৳${fmt(it.unitPrice)} × ${it.qty} = ৳${fmt(it.unitPrice * it.qty)}</div>
+        <div class="q"><button type="button" data-cq="-1" data-i="${i}" aria-label="কমান">−</button><b>${it.qty}</b><button type="button" data-cq="1" data-i="${i}" aria-label="বাড়ান">+</button><button type="button" class="rm" data-crm="${i}">সরান</button></div>
+      </div>
+    </div>`).join("");
+  const t = cartTotals();
+  $("#cartSubtotal").textContent = `৳${fmt(t.sub)}`;
+  $("#cartDelivery").textContent = `৳${fmt(t.fee)}`;
+  $("#cartTotal").textContent = `৳${fmt(t.total)}`;
+  const food = cart.some((i) => i.category === "Food");
+  $("#cartFoodNotice").hidden = !food; $("#cartFoodAgree").required = food;
+  $("#cartSubmitLabel").textContent = food ? "পেমেন্টে যান" : "অর্ডার সাবমিট করুন";
+}
+function openCart() {
+  $("#cartDone").hidden = true;
+  if (currentUser) {
+    const p = profGet(currentUser.uid);
+    const n = $("#cartName"), ph = $("#cartPhone");
+    if (n && !n.value) n.value = currentUser.displayName || p.name || "";
+    if (ph && !ph.value) ph.value = p.phone || "";
+  }
+  renderCart();
+  openModal("cartModal");
+}
+$("#cartArea").addEventListener("change", renderCart);
+$("#cartItems").addEventListener("click", (e) => {
+  const q = e.target.closest("[data-cq]"), r = e.target.closest("[data-crm]");
+  if (q) { const it = cart[Number(q.dataset.i)]; if (it) it.qty = Math.max(1, it.qty + Number(q.dataset.cq)); }
+  else if (r) cart.splice(Number(r.dataset.crm), 1);
+  else return;
+  saveCart(); renderCart();
+});
+$("#addCartBtn").addEventListener("click", () => {
+  if (!selectedProduct) return;
+  const { baseUnitPrice, customDetails } = collectItem(QPH);
+  const key = selectedProduct.id + "|" + customDetails;
+  const ex = cart.find((i) => i.key === key);
+  if (ex) ex.qty += quantity;
+  else cart.push({
+    key, productId: selectedProduct.id, name: selectedProduct.name,
+    image: selectedStyle?.image || selectedProduct.imageUrl || "",
+    category: selectedProduct.category || "General",
+    unitPrice: baseUnitPrice, qty: quantity, tpl: customDetails,
+  });
+  saveCart();
+  closeModal("checkoutModal");
+  showToast("কার্টে যোগ হয়েছে");
+});
+$("#cartForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!cart.length) return;
+  const btn = $("#cartSubmitBtn"), label = btn.innerHTML;
+  const { sub, fee, total } = cartTotals();
+  const items = cart.map((it) => ({
+    productId: it.productId, name: it.name,
+    image: /^https?:/.test(it.image) && it.image.length < 500 ? it.image : "",
+    category: it.category, details: cartDetails(it), qty: it.qty,
+    unitPrice: it.unitPrice, lineTotal: it.unitPrice * it.qty,
+  }));
+  const cats = [...new Set(items.map((i) => i.category))];
+  const orderData = {
+    deviceId,
+    orderId: genOrderId(),
+    items,
+    productId: items[0].productId,
+    productName: items.map((i) => `${i.name} ×${i.qty}`).join(", "),
+    productImage: cart[0].image || "",
+    category: cats.length === 1 ? cats[0] : "Mixed",
+    customerName: $("#cartName").value,
+    customerPhone: $("#cartPhone").value,
+    customerAddress: $("#cartAddress").value,
+    customDetails: items.map((i) => `${i.name} (${i.details})`).join(" | "),
+    quantity: items.reduce((x, i) => x + i.qty, 0),
+    unitPrice: sub,
+    subtotal: sub,
+    deliveryArea: fee === 30 ? "পৌরসভার ভিতরে" : "পৌরসভার বাইরে",
+    deliveryFee: fee,
+    totalAmount: total,
+    status: "Pending",
+    timestamp: serverTimestamp(),
+    ...(CONFIG.saveCampaignToOrders && campaign ? { campaign } : {}),
+  };
+  if (cart.some((i) => i.category === "Food")) {
+    // ফুড থাকলে পুরো অর্ডারের পেমেন্ট আগে
+    pay.fromCart = true;
+    $("#cartModal").classList.remove("is-open");
+    $("#checkoutContent").hidden = true; $("#successAnimation").classList.remove("show");
+    openModal("checkoutModal");
+    beginFoodPayment(orderData);
+    return;
+  }
+  btn.innerHTML = `<span class="spin" aria-hidden="true"></span> প্রসেসিং...`; btn.disabled = true;
+  try {
+    const ref = await saveOrder(orderData);
+    notifyAdmin(ref.id);
+    $("#cartDoneId").textContent = orderData.orderId;
+    $("#cartBody").hidden = true; $("#cartDone").hidden = false;
+    clearCart();
+    e.target.reset();
+    loadOrders();
+  } catch (err) {
+    showToast("অর্ডার করতে সমস্যা হয়েছে!");
+  } finally {
+    btn.innerHTML = label; btn.disabled = false;
+  }
+});
+renderCartBadge();
 
 /* অ্যাডমিনকে পুশ নোটিফিকেশন পাঠানো (Vercel API → Firebase FCM) */
 const notifiedOrders = new Set();
@@ -2384,7 +2615,8 @@ async function loadOrders() {
           <img src="${esc(o.productImage || "")}" alt="" loading="lazy">
           <div class="info">
             <h4>${esc(o.productName)}</h4>
-            ${o.customDetails ? `<div class="d strong">${esc(o.customDetails)}</div>` : ""}
+            ${o.orderId ? `<div class="d strong">অর্ডার আইডি: ${esc(o.orderId)}</div>` : ""}
+            ${Array.isArray(o.items) && o.items.length ? o.items.map((i) => `<div class="d">• ${esc(i.name)}: ${esc(i.details || "")}</div>`).join("") : (o.customDetails ? `<div class="d strong">${esc(o.customDetails)}</div>` : "")}
             <div class="d">${ico("phone")} ${esc(o.customerPhone)}</div>
             <div class="d">ডেলিভারি: ৳${fmt(o.deliveryFee || 50)}${area}</div>
             ${o.paymentMethod ? `<div class="order-pay">💳 ${esc(o.paymentMethod)} · ${esc(o.paymentStatus || "যাচাই চলছে")}</div>` : ""}
@@ -2477,7 +2709,11 @@ async function beginFoodPayment(orderData) {
   if (!list.length) { payFail("এই মুহূর্তে অনলাইন পেমেন্ট বন্ধ আছে। অনুগ্রহ করে হেল্পলাইনে যোগাযোগ করুন: 01763497026", true); return; }
   renderPayMethods(list);
 }
-function backToForm() { stopPay(); $("#payContent").hidden = true; $("#checkoutContent").hidden = false; $("#checkoutTitle").textContent = "অর্ডার কনফার্মেশন"; }
+function backToForm() {
+  stopPay(); $("#payContent").hidden = true; $("#checkoutTitle").textContent = "অর্ডার কনফার্মেশন";
+  if (pay.fromCart) { $("#checkoutModal").classList.remove("is-open"); renderCart(); $("#cartModal").classList.add("is-open"); syncLock(); return; }
+  $("#checkoutContent").hidden = false;
+}
 function payFail(msg, back) {
   payView(`<div class="pay-res"><div class="big">⚠️</div><h3>পেমেন্ট করা যাচ্ছে না</h3><p>${esc(msg)}</p></div>${back ? `<button class="pay-go" id="payBack" style="background:var(--nav)">← অর্ডারের তথ্যে ফিরে যান</button>` : ""}`);
   const b = $("#payBack"); if (b) b.onclick = backToForm;
@@ -2575,16 +2811,16 @@ async function submitPay() {
   if (!pay.orderSaved) {
     try { await setDoc(pay.orderRef, { ...base, paymentMethod: pay.method, paymentTrx: trx, paymentSender: num, paymentStatus: "যাচাই চলছে" }); pay.orderSaved = true; notifyAdmin(pay.orderRef.id); }
     catch (e1) {
-      try { await setDoc(pay.orderRef, base); pay.orderSaved = true; notifyAdmin(pay.orderRef.id); }
+      try { await setDoc(pay.orderRef, legacyOrder(base)); pay.orderSaved = true; notifyAdmin(pay.orderRef.id); }
       catch (e2) { saveFailed = true; }
     }
   } else {
     updateDoc(pay.orderRef, { paymentTrx: trx, paymentSender: num, paymentMethod: pay.method, paymentStatus: "যাচাই চলছে" }).catch(() => {});
   }
-  $("#checkoutForm").reset(); loadOrders();
+  $("#checkoutForm").reset(); if (pay.fromCart) { clearCart(); renderCart(); } loadOrders();
   payView(`<div class="pay-res"><span class="spin" style="width:50px;height:50px;border-width:5px;color:var(--pc)"></span>
     <h3>যাচাই চলছে…</h3>
-    <p>আপনার পেমেন্টের SMS মিলিয়ে দেখা হচ্ছে। সাধারণত কয়েক সেকেন্ড লাগে।<br>TrxID: <b>${esc(trx)}</b></p>
+    <p>আপনার পেমেন্টের SMS মিলিয়ে দেখা হচ্ছে। সাধারণত কয়েক সেকেন্ড লাগে।<br>TrxID: <b>${esc(trx)}</b>${pay.order.orderId ? `<br>অর্ডার আইডি: <b>${esc(pay.order.orderId)}</b>` : ""}</p>
     ${saveFailed ? `<p style="color:var(--red);font-weight:700;margin-top:10px">⚠️ অর্ডার সংরক্ষণে সমস্যা হয়েছে। পেমেন্ট জমা হয়ে গেছে — দয়া করে হেল্পলাইনে জানান: 01763497026 (TrxID: ${esc(trx)})</p>` : `<p style="margin-top:10px">পেজ বন্ধ করলেও আপনার অর্ডার সংরক্ষিত থাকবে।</p>`}</div>
     <button class="pay-go" id="payDone" style="background:var(--nav)">ঠিক আছে</button>`, PAY_METHODS[pay.method].color);
   $("#payDone").onclick = () => { closeModal("checkoutModal"); };
@@ -2593,7 +2829,7 @@ async function submitPay() {
     if (d.status === "confirmed") {
       if (pay.orderSaved) updateDoc(pay.orderRef, { paymentStatus: "পেমেন্ট নিশ্চিত" }).catch(() => {});
       stopPay(); loadOrders();
-      payView(`<div class="pay-res"><div class="big">✅</div><h3>পেমেন্ট সফল!</h3><p>৳${fmt(d.amount || pay.amount)} পেমেন্ট নিশ্চিত হয়েছে এবং আপনার অর্ডার গ্রহণ করা হয়েছে। আমরা খুব দ্রুত আপনার সাথে যোগাযোগ করব।<br>TrxID: <b>${esc(trx)}</b></p></div><button class="pay-go" id="payOk" style="background:var(--nav)">ঠিক আছে</button>`);
+      payView(`<div class="pay-res"><div class="big">✅</div><h3>পেমেন্ট সফল!</h3><p>৳${fmt(d.amount || pay.amount)} পেমেন্ট নিশ্চিত হয়েছে এবং আপনার অর্ডার গ্রহণ করা হয়েছে। আমরা খুব দ্রুত আপনার সাথে যোগাযোগ করব।<br>TrxID: <b>${esc(trx)}</b>${pay.order.orderId ? `<br>অর্ডার আইডি: <b>${esc(pay.order.orderId)}</b>` : ""}</p></div><button class="pay-go" id="payOk" style="background:var(--nav)">ঠিক আছে</button>`);
       $("#payOk").onclick = () => closeModal("checkoutModal");
     } else if (d.status === "rejected" || d.status === "expired") {
       stopPay();
