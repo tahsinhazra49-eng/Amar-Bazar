@@ -654,6 +654,34 @@ textarea.input{resize:vertical;min-height:70px}
 .acct small{display:block;color:var(--muted);font-size:12.5px;margin:2px 0 10px;word-break:break-all}
 .acct .btn{width:100%;padding:11px 16px;font-size:14px}
 </style>
+<style id="ui-v2">
+.promo.is-empty,.promos:not(:has(.promo:not(.is-empty))){display:none!important}
+.promos:has(.promo.is-empty){grid-template-columns:1fr}
+.cat-row{gap:8px;flex-wrap:wrap;justify-content:center}
+.cat{flex:0 0 auto;max-width:none;flex-direction:row;padding:7px 14px;border-radius:999px;min-height:0;box-shadow:none}
+.cat-name{font-size:13px}.cat[aria-pressed="true"]{background:#fbf0d9;border-color:#ee7d22;box-shadow:none}
+.card{border-radius:10px;border:1px solid #ececec;box-shadow:none}
+.card .card-media{aspect-ratio:1/.85;background:#fff}
+.card .card-media img{object-fit:contain;padding:6px}
+.card-body{gap:3px;padding:8px 10px 10px}
+.price b{color:#e8590c}.price s{color:#111;text-decoration:line-through}
+.card .btn-dark,.btn-yellow{background:#ee7d22;color:#fff;border-color:#ee7d22}
+.card .btn-dark{width:auto;align-self:stretch;padding:7px 6px;font-size:12.5px;border-radius:6px}
+.badge.b-red{left:auto;right:8px}.card .fav{right:auto;left:8px;top:8px}.card .badge:not(.b-red){left:auto;right:8px}
+#addCartBtn[hidden],#cartForm[hidden]{display:none}
+.btn-ghee{width:100%;margin:12px 0;background:#fbf0d9;color:#8a4b08;border:1px solid #efd9a8;justify-content:center}
+.ot{display:flex;gap:8px;margin-bottom:12px}
+.ot button{flex:1;padding:9px;border-radius:8px;border:1px solid #efd9a8;background:#fbf0d9;color:#8a4b08;font-weight:600;font-size:14px;font-family:inherit}
+.ot button[aria-selected="true"]{background:#ee7d22;border-color:#ee7d22;color:#fff}
+.od{border:1px solid #e8e8e8;border-radius:10px;margin-bottom:10px;background:#fff;color:#1c2330;text-align:left}
+.od summary{padding:11px 12px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12.5px;list-style:none}
+.od code{font-family:inherit;font-weight:700;font-size:13px;word-break:break-all}.od b.amt{color:#e8590c;text-align:right}
+.cp{padding:3px 10px;border-radius:6px;border:1px solid #efd9a8;background:#fbf0d9;color:#8a4b08;font-family:inherit;font-weight:600;font-size:12px;justify-self:end}
+.od-body{display:flex;gap:10px;padding:10px 12px;border-top:1px dashed #ddd;font-size:12.5px;line-height:1.7}
+.od-body img,.ci img{width:64px;height:64px;object-fit:contain;border-radius:6px;flex:none}
+.ci{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
+.ci div{flex:1;min-width:0}.ci b{color:#e8590c}.ci button{border:0;background:none;color:#c62828;font-size:20px;padding:6px}
+</style>
 </head>
 
 <body>
@@ -752,8 +780,9 @@ var iv=setInterval(check,120);setTimeout(hide,MAX);})();
       <button class="icon-btn" id="wishBtn" data-action="wish-view" aria-label="পছন্দের তালিকা" aria-pressed="false">
         <svg class="i"><use href="#i-heart"/></svg><span class="badge-dot" id="wishBadge" hidden>0</span>
       </button>
-      <button class="icon-btn" data-action="open-orders" aria-label="আমার অর্ডারসমূহ">
-        <svg class="i"><use href="#i-cart"/></svg><span class="badge-dot" id="orderBadge" hidden>0</span>
+      <button class="icon-btn" data-action="open-orders" aria-label="আমার অর্ডারসমূহ"><svg class="i"><use href="#i-box"/></svg></button>
+<button class="icon-btn" data-action="open-cart" aria-label="কার্ট">
+        <svg class="i"><use href="#i-cart"/></svg><span class="badge-dot" id="cartBadge" hidden>0</span>
       </button>
       <button class="icon-btn" data-action="open-sidebar" aria-label="প্রোফাইল মেনু"><svg class="i"><use href="#i-user"/></svg></button>
     </div>
@@ -976,7 +1005,8 @@ var iv=setInterval(check,120);setTimeout(hide,MAX);})();
         <div class="row total"><span>সর্বমোট</span><span class="val" id="checkoutTotalPrice">৳0</span></div>
       </div>
 
-      <form id="checkoutForm">
+      <button type="button" class="btn btn-ghee" id="addCartBtn" data-action="add-cart"><svg class="i"><use href="#i-cart"/></svg> কার্টে যোগ করুন</button>
+<form id="checkoutForm">
         <label class="field"><span>আপনার নাম *</span><input type="text" id="customerName" class="input" required autocomplete="name" placeholder="পুরো নাম"></label>
         <label class="field"><span>মোবাইল নম্বর *</span><input type="tel" id="customerPhone" class="input" required pattern="[0-9]{11}" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="যেমন: 01XXXXXXXXX"></label>
         <label class="field"><span>ডেলিভারি ঠিকানা *</span><textarea id="customerAddress" class="input" required rows="2" autocomplete="street-address" placeholder="গ্রাম/মহল্লা, থানা, জেলা"></textarea></label>
@@ -1001,6 +1031,17 @@ var iv=setInterval(check,120);setTimeout(hide,MAX);})();
 </div>
 
 <!-- ======================= My orders ======================= -->
+<div class="overlay modal-center" id="cartModal" role="dialog" aria-modal="true" aria-label="আমার কার্ট">
+<div class="sheet wide" style="border-radius:20px"><div class="sheet-head"><h2>আমার কার্ট</h2><button data-action="close-modal" data-modal="cartModal" aria-label="বন্ধ করুন"><svg class="i"><use href="#i-x"/></svg></button></div>
+<div class="sheet-body"><div id="cartList"></div>
+<form id="cartForm">
+<label class="field"><span>ডেলিভারি এলাকা</span><select id="cartFee" class="select"></select></label>
+<label class="field"><span>আপনার নাম *</span><input id="cartName" class="input" required></label>
+<label class="field"><span>মোবাইল নম্বর *</span><input type="tel" id="cartPhone" class="input" required></label>
+<label class="field"><span>ডেলিভারি ঠিকানা *</span><textarea id="cartAddress" class="input" required></textarea></label>
+<div class="row total"><span>সর্বমোট</span><span class="val" id="cartTotal"></span></div>
+<button class="btn btn-yellow submit" id="cartSubmit">সব একসাথে অর্ডার করুন</button></form></div></div></div>
+
 <div class="overlay modal-center" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersTitle">
   <div class="sheet wide" style="border-radius:20px">
     <div class="sheet-head">
@@ -1058,7 +1099,7 @@ var iv=setInterval(check,120);setTimeout(hide,MAX);})();
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-import { getFirestore, collection, getDocs, addDoc, query, where, serverTimestamp, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { getFirestore, collection, getDocs, addDoc, writeBatch, query, where, serverTimestamp, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
 /* ==========================================================================
@@ -1465,12 +1506,11 @@ function skeletons() {
 function buildCategoryUI() {
   $("#catRow").innerHTML = CATEGORIES.map((c) => `
     <button class="cat" data-action="cat" data-cat="${esc(c.key)}" aria-pressed="false">
-      <span class="cat-ico" style="background:${c.tint}" aria-hidden="true">${c.emoji}</span>
-      <span class="cat-name">${esc(c.label)}<span class="cat-sub">(${esc(c.sub)})</span></span>
+            <span class="cat-name">${esc(c.label)}</span>
     </button>`).join("");
 
   $("#catDropdown").innerHTML = CATEGORIES.map((c) =>
-    `<button role="menuitem" data-action="cat" data-cat="${esc(c.key)}"><span class="em" aria-hidden="true">${c.emoji}</span>${esc(c.label)}</button>`).join("");
+    `<button role="menuitem" data-action="cat" data-cat="${esc(c.key)}">${esc(c.label)}</button>`).join("");
 
   $("#sideList").innerHTML = `
     <button data-action="home">${ico("home")}হোমপেজ</button>
@@ -1478,7 +1518,7 @@ function buildCategoryUI() {
     <button data-action="wish-view">${ico("heart")}পছন্দের তালিকা</button>
     <button data-action="goto" data-target="offers">${ico("tag")}অফার ও নোটিশ</button>
     <hr>
-    ${CATEGORIES.filter((c) => c.key !== "all").map((c) => `<button data-action="cat" data-cat="${esc(c.key)}"><span class="em" aria-hidden="true">${c.emoji}</span>${esc(c.label)}</button>`).join("")}
+    ${CATEGORIES.filter((c) => c.key !== "all").map((c) => `<button data-action="cat" data-cat="${esc(c.key)}">${esc(c.label)}</button>`).join("")}
     <hr>
     <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener noreferrer">${ico("whatsapp", "i-fill")}লাইভ হেল্পলাইন</a>`;
 }
@@ -1558,7 +1598,10 @@ document.addEventListener("click", (e) => {
   if (!t) return;
   const { action, id, cat, modal } = t.dataset;
   switch (action) {
-    case "order": requireLogin(() => { openCheckoutModal(id); prefillCheckout(); }); break;
+    case "add-cart": addToCart(); break;
+case "open-cart": renderCart(); openModal("cartModal"); break;
+case "cart-del": cart.splice(Number(t.dataset.i), 1); saveCart(); renderCart(); break;
+case "order": requireLogin(() => { openCheckoutModal(id); prefillCheckout(); }); break;
     case "zoom": {
       const p = allProducts.find((x) => x.id === id);
       if (p) { $("#zoomedImage").src = p.imageUrl; $("#zoomedImage").alt = p.name; openModal("imageModal"); }
@@ -1964,6 +2007,7 @@ function renderStylePicker(p) {
 }
 
 function openCheckoutModal(id) {
+setTimeout(() => { $("#addCartBtn").hidden = selectedProduct?.category === "Food"; });
   selectedProduct = allProducts.find((p) => p.id === id);
   if (!selectedProduct || !selectedProduct.inStock) return;
   quantity = 1;
@@ -2113,17 +2157,8 @@ function updateTotalPrice() {
 }
 $("#deliveryChargeSelect").addEventListener("change", updateTotalPrice);
 
-$("#checkoutForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const btn = $("#submitBtn");
-  const label = btn.innerHTML;
-  btn.innerHTML = `<span class="spin" aria-hidden="true"></span> প্রসেসিং...`;
-  btn.disabled = true;
-
-  const deliveryFee = Number($("#deliveryChargeSelect").value);
-  const deliveryAreaText = deliveryFee === 30 ? "পৌরসভার ভিতরে" : "পৌরসভার বাইরে";
-
-  let baseUnitPrice = Number(selectedProduct.price);
+function buildItem() {
+let baseUnitPrice = Number(selectedProduct.price);
   let customDetails = `পরিমাণ: ${quantity} পিস`;
 
   if (selectedProduct.category === "Grocery") {
@@ -2157,7 +2192,22 @@ $("#checkoutForm").addEventListener("submit", async (e) => {
 
   if (selectedStyle) customDetails += `, কালার/ডিজাইন: ${selectedStyle.name}`;
 
-  const orderData = {
+  return { baseUnitPrice, customDetails };
+}
+
+$("#checkoutForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("#submitBtn");
+  const label = btn.innerHTML;
+  btn.innerHTML = `<span class="spin" aria-hidden="true"></span> প্রসেসিং...`;
+  btn.disabled = true;
+
+  const deliveryFee = Number($("#deliveryChargeSelect").value);
+  const deliveryAreaText = deliveryFee === 30 ? "পৌরসভার ভিতরে" : "পৌরসভার বাইরে";
+
+  const { baseUnitPrice, customDetails } = buildItem();
+
+const orderData = {
     deviceId,
     productId: selectedProduct.id,
     productName: selectedProduct.name,
@@ -2361,40 +2411,97 @@ $("#checkoutForm").addEventListener("submit", () => {
    Orders
    ========================================================================== */
 async function loadOrders() {
-  const list = $("#ordersList");
-  list.innerHTML = `<div class="center-msg"><span class="spin" aria-hidden="true"></span> লোড হচ্ছে...</div>`;
-  try {
-    const q = query(collection(db, "orders"), where("deviceId", "==", deviceId));
-    const snap = await getDocs(q);
-    const badge = $("#orderBadge");
-    if (snap.empty) {
-      list.innerHTML = `<div class="center-msg">${ico("box")}কোনো অর্ডার নেই<br><small>প্রোডাক্টে “অর্ডার করুন” চাপলেই এখানে দেখা যাবে।</small></div>`;
-      badge.hidden = true;
-      return;
-    }
-    badge.textContent = snap.size; badge.hidden = false;
-    list.innerHTML = snap.docs.map((d) => {
-      const o = d.data();
-      const st = o.status === "Pending" ? "pending" : "done";
-      const area = o.deliveryArea ? ` (${esc(o.deliveryArea)})` : "";
-      return `
-        <div class="order">
-          <img src="${esc(o.productImage || "")}" alt="" loading="lazy">
-          <div class="info">
-            <h4>${esc(o.productName)}</h4>
-            ${o.customDetails ? `<div class="d strong">${esc(o.customDetails)}</div>` : ""}
-            <div class="d">${ico("phone")} ${esc(o.customerPhone)}</div>
-            <div class="d">ডেলিভারি: ৳${fmt(o.deliveryFee || 50)}${area}</div>
-            ${o.paymentMethod ? `<div class="order-pay">💳 ${esc(o.paymentMethod)} · ${esc(o.paymentStatus || "যাচাই চলছে")}</div>` : ""}
-            <div class="tot">মোট: ৳${fmt(o.totalAmount)}</div>
-          </div>
-          <span class="status ${st}">${esc(o.status)}</span>
-        </div>`;
-    }).join("");
-  } catch (error) {
-    $("#ordersList").innerHTML = `<div class="center-msg">অর্ডার লোড করতে সমস্যা হয়েছে।</div>`;
-  }
+const list = $("#ordersList");
+list.innerHTML = `<div class="center-msg"><span class="spin" aria-hidden="true"></span> লোড হচ্ছে...</div>`;
+try {
+const snap = await getDocs(query(collection(db, "orders"), where("deviceId", "==", deviceId)));
+const ms = (o) => o.timestamp?.toMillis ? o.timestamp.toMillis() : Date.now();
+myOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(a) - ms(b));
+myOrders.forEach((o, n) => { o.serial = n + 1; o.when = new Date(ms(o)).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }); });
+myOrders.reverse();
+showOrders(orderTab);
+} catch (error) {
+list.innerHTML = `<div class="center-msg">অর্ডার লোড করতে সমস্যা হয়েছে।</div>`;
 }
+}
+let myOrders = [], orderTab = "p";
+const tabOf = (o) => o.status === "Pending" ? "p" : /cancel|reject|বাতিল/i.test(o.status || "") ? "x" : "c";
+function showOrders(tab) {
+orderTab = tab;
+const tabs = [["p", "পেন্ডিং"], ["c", "কনফার্মড"]];
+if (myOrders.some((o) => tabOf(o) === "x")) tabs.push(["x", "বাতিল"]);
+const rows = myOrders.filter((o) => tabOf(o) === tab);
+$("#ordersList").innerHTML = `<div class="ot" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${n} (${fmt(myOrders.filter((o) => tabOf(o) === k).length)})</button>`).join("")}</div>` +
+(rows.map((o) => `<details class="od"><summary>
+<span>অর্ডার #${fmt(o.serial)}<br><code>${esc(o.id)}</code></span><button type="button" class="cp" data-copy="${esc(o.id)}">কপি</button>
+<span>${esc(o.when)}</span><b class="amt">৳${fmt(o.totalAmount)}</b></summary>
+<div class="od-body"><img src="${esc(o.productImage || "")}" alt="" loading="lazy"><div>
+<b>${esc(o.productName)}</b><br>${esc(o.customDetails || "")}<br>
+ডেলিভারি চার্জ: ৳${fmt(o.deliveryFee ?? 50)} ${esc(o.deliveryArea || "")}<br>
+${esc(o.customerName)}, ${esc(o.customerPhone)}<br>${esc(o.customerAddress)}<br>
+${o.paymentMethod ? `পেমেন্ট: ${esc(o.paymentMethod)} (${esc(o.paymentStatus || "যাচাই চলছে")})<br>` : ""}
+স্ট্যাটাস: ${esc(o.status)}</div></div></details>`).join("") || `<div class="center-msg">${ico("box")}এই তালিকায় কোনো অর্ডার নেই</div>`);
+}
+$("#ordersList").addEventListener("click", (e) => {
+const tab = e.target.closest("[data-tab]"); if (tab) return showOrders(tab.dataset.tab);
+const b = e.target.closest("[data-copy]"); if (!b) return;
+e.preventDefault();
+navigator.clipboard.writeText(b.dataset.copy).then(() => showToast("অর্ডার আইডি কপি হয়েছে"), () => showToast("কপি হয়নি, আইডি চেপে ধরে কপি করুন"));
+});
+
+/* কার্ট */
+let cart = [];
+try { cart = JSON.parse(safeGet("ab_cart") || "[]"); if (!Array.isArray(cart)) cart = []; } catch { cart = []; }
+function saveCart() {
+safeSet("ab_cart", JSON.stringify(cart));
+$("#cartBadge").textContent = cart.length; $("#cartBadge").hidden = !cart.length;
+}
+function addToCart() {
+const p = selectedProduct; if (!p || p.category === "Food") return;
+const { baseUnitPrice, customDetails } = buildItem();
+cart.push({ productId: p.id, productName: p.name, productImage: selectedStyle?.image || p.imageUrl || "", selectedStyle: selectedStyle?.name || null,
+category: p.category || "General", customDetails, quantity, unitPrice: baseUnitPrice, base: Number(p.price) || 0, size: $("#grocerySize")?.value || "" });
+saveCart(); closeModal("checkoutModal"); showToast("কার্টে যোগ হয়েছে");
+}
+const cartSum = () => cart.reduce((t, c) => t + c.unitPrice * c.quantity, 0);
+function cartTotal() { $("#cartTotal").textContent = `৳${fmt(cartSum() + Number($("#cartFee").value))}`; }
+function renderCart() {
+$("#cartFee").innerHTML = $("#deliveryChargeSelect").innerHTML;
+$("#cartForm").hidden = !cart.length;
+$("#cartList").innerHTML = cart.map((c, i) => `<div class="ci"><img src="${esc(c.productImage)}" alt=""><div>${esc(c.productName)}<br><small>${esc(c.customDetails)}</small><br><b>৳${fmt(c.unitPrice * c.quantity)}</b></div><button data-action="cart-del" data-i="${i}" aria-label="বাদ দিন">×</button></div>`).join("") || `<div class="center-msg">${ico("cart")}কার্ট খালি</div>`;
+if (!$("#cartName").value) { $("#cartName").value = $("#customerName").value; $("#cartPhone").value = $("#customerPhone").value; $("#cartAddress").value = $("#customerAddress").value; }
+cartTotal();
+}
+$("#cartFee").addEventListener("change", cartTotal);
+function placeCart() {
+requireLogin(async () => {
+if (!$("#cartModal").classList.contains("is-open")) { renderCart(); openModal("cartModal"); return; }
+const stale = cart.filter((c) => {
+const p = allProducts.find((x) => x.id === c.productId);
+if (!p || !p.inStock) return true;
+if (c.size) return !(p.groceryVariants || []).some((v) => v.label === c.size && Number(v.price) === c.unitPrice);
+return (Number(p.price) || 0) !== c.base;
+});
+if (stale.length) { cart = cart.filter((c) => !stale.includes(c)); saveCart(); renderCart(); showToast("দাম বা স্টক বদলেছে এমন পণ্য বাদ দেওয়া হয়েছে, আবার দেখে নিন"); return; }
+const btn = $("#cartSubmit"); if (btn.disabled || !cart.length) return; btn.disabled = true;
+const fee = Number($("#cartFee").value), area = fee === 30 ? "পৌরসভার ভিতরে" : "পৌরসভার বাইরে";
+try {
+const batch = writeBatch(db), ids = [];
+cart.forEach(({ base, size, ...c }, i) => {
+const ref = doc(collection(db, "orders")), charge = i ? 0 : fee;
+batch.set(ref, { ...c, deviceId, customerName: $("#cartName").value, customerPhone: $("#cartPhone").value, customerAddress: $("#cartAddress").value,
+deliveryArea: area, deliveryFee: charge, totalAmount: c.unitPrice * c.quantity + charge, status: "Pending", timestamp: serverTimestamp() });
+ids.push(ref.id);
+});
+await batch.commit();
+ids.forEach(notifyAdmin);
+cart = []; saveCart(); closeModal("cartModal"); showToast("অর্ডার সফল হয়েছে! “আমার অর্ডার” এ আইডি দেখুন"); loadOrders();
+} catch (e) { showToast("অর্ডার করতে সমস্যা হয়েছে!"); }
+btn.disabled = false;
+});
+}
+$("#cartForm").addEventListener("submit", (e) => { e.preventDefault(); placeCart(); });
+saveCart();
 
 /* ==========================================================================
    ফুড অর্ডারের পেমেন্ট (বিকাশ / নগদ / রকেট — অ্যাডমিন থেকে চালু-বন্ধ ও নম্বর বদলানো যায়)
