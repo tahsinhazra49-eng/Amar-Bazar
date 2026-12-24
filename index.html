@@ -2337,7 +2337,28 @@ function updateAuthUI() {
     $("#sideLoginBtn").onclick = () => { closeSidebarSilently(); openAuth("login"); };
   }
 }
+// ইউজারের প্রোফাইল সার্ভারে রাখা ও ব্যান পরীক্ষা
+let stopUserWatch = null;
+async function syncUser(u) {
+  const ref = doc(db, "users", u.uid);
+  try {
+    if (!(await getDoc(ref)).exists()) {
+      const p = profGet(u.uid), name = u.displayName || p.name;
+      await setDoc(ref, { email: u.email || "", ...(name ? { name } : {}), ...(p.phone ? { phone: p.phone } : {}), createdAt: serverTimestamp() }, { merge: true });
+    }
+  } catch (e) { console.warn("user sync:", e); }
+  if (mainAuth.currentUser?.uid !== u.uid) return;
+  stopUserWatch?.();
+  stopUserWatch = onSnapshot(ref, async (snap) => {
+    if (snap.data()?.banned !== true) return;
+    await signOut(mainAuth);
+    alert("আপনার অ্যাকাউন্টটি বন্ধ করা হয়েছে। হেল্পলাইনে যোগাযোগ করুন।");
+  }, (e) => console.warn("user watch:", e));
+}
+
 onAuthStateChanged(mainAuth, (u) => {
+  stopUserWatch?.(); stopUserWatch = null;
+  if (u) syncUser(u);
   currentUser = u;
   deviceId = u ? "u_" + u.uid : guestDeviceId;
   updateAuthUI();
