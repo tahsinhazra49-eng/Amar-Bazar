@@ -2454,7 +2454,7 @@ if (myOrders.some((o) => tabOf(o) === "x")) tabs.push(["x", "বাতিল"]);
 const rows = myOrders.filter((o) => tabOf(o) === tab);
 $("#ordersList").innerHTML = `<div class="ot" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${n} (${fmt(myOrders.filter((o) => tabOf(o) === k).length)})</button>`).join("")}</div>` +
 (rows.map((o) => `<details class="od"><summary>
-<span>অর্ডার #${fmt(o.serial)}<br><code>${esc(o.id)}</code></span><button type="button" class="cp" data-copy="${esc(o.id)}">কপি</button>
+<span>অর্ডার #${fmt(o.serial)}<br><code>${esc(orderCode(o))}</code></span><button type="button" class="cp" data-copy="${esc(orderCode(o))}">কপি</button>
 <span>${esc(o.when)}</span><b class="amt">৳${fmt(o.totalAmount)}</b></summary>
 <div class="od-body"><img src="${esc(o.productImage || "")}" alt="" loading="lazy"><div>
 <b>${esc(o.productName)}</b><br>${esc(o.customDetails || "")}<br>
@@ -2798,6 +2798,9 @@ async function openSharedProduct() {
   }, 400);
 }
 loadOrders();
+// ছোট অর্ডার আইডি: দুই প্যানেলে একই নিয়ম
+function orderCode(o) { return o.orderId || "AB-" + String(o.id).slice(0, 8).toUpperCase(); }
+
 </script>
 </body>
 </html>
