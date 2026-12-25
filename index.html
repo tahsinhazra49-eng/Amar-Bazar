@@ -681,6 +681,7 @@ textarea.input{resize:vertical;min-height:70px}
 .od-body img,.ci img{width:64px;height:64px;object-fit:contain;border-radius:6px;flex:none}
 .ci{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
 .ci div{flex:1;min-width:0}.ci b{color:#e8590c}.ci button{border:0;background:none;color:#c62828;font-size:20px;padding:6px}
+<style>.sug{position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;color:#111;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);max-height:60vh;overflow:auto}.sug button{display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;border:0;border-bottom:1px solid #eee;background:none;color:inherit;font:inherit;text-align:left}.sug img{width:36px;height:36px;object-fit:cover;border-radius:6px}.sug span{flex:1}</style>
 </style>
 </head>
 
@@ -1419,12 +1420,48 @@ function cardSmHTML(p) {
 /* ==========================================================================
    Render (state → DOM)
    ========================================================================== */
+/* ---------- স্মার্ট সার্চ: বাংলা + ইংরেজি, ভুল বানান, সাজেশন ---------- */
+const SYN = `shirt,শার্ট,জামা|tshirt,t-shirt,টিশার্ট,গেঞ্জি|pant,প্যান্ট|jeans,জিন্স|panjabi,punjabi,পাঞ্জাবি|saree,sari,শাড়ি|lungi,লুঙ্গি|salwar,three piece,সালোয়ার,থ্রিপিস|borka,burka,বোরকা|hijab,হিজাব|cap,টুপি,ক্যাপ|shoe,জুতা,জুতো|sandal,স্যান্ডেল|bag,ব্যাগ|watch,ঘড়ি|sunglass,চশমা|belt,বেল্ট|mobile,phone,মোবাইল,ফোন|charger,চার্জার|headphone,earphone,হেডফোন,ইয়ারফোন|light,বাতি,লাইট|fan,ফ্যান,পাখা|rice,চাল|oil,তেল|lentil,dal,ডাল|sugar,চিনি|salt,লবণ|flour,atta,আটা,ময়দা|onion,পেঁয়াজ|potato,আলু|egg,ডিম|milk,দুধ|tea,চা|soap,সাবান|shampoo,শ্যাম্পু|biscuit,বিস্কুট|spice,masala,মসলা|chicken,মুরগি,চিকেন|fish,মাছ|meat,মাংস|bread,roti,রুটি,পাউরুটি|food,খাবার|sweet,মিষ্টি|burger,বার্গার|pizza,পিজা|grill,গ্রিল|electronics,ইলেকট্রনিক্স|grocery,মুদি|fashion,cloth,কাপড়,পোশাক|formal,ফরমাল,ফর্মাল|black,কালো|white,সাদা|red,লাল|blue,নীল`.split("|").map((g) => g.split(","));
+const BN = { ক:"k",খ:"k",গ:"g",ঘ:"g",ঙ:"ng",চ:"C",ছ:"C",জ:"j",ঝ:"j",ঞ:"n",ট:"t",ঠ:"t",ড:"d",ঢ:"d",ণ:"n",ত:"t",থ:"t",দ:"d",ধ:"d",ন:"n",প:"p",ফ:"f",ব:"b",ভ:"b",ম:"m",য:"j",র:"r",ল:"l",শ:"s",ষ:"s",স:"s",হ:"h","ড়":"r","ঢ়":"r","ৎ":"t","ং":"ng",অ:"a",আ:"a",ই:"i",ঈ:"i",উ:"u",ঊ:"u",এ:"e",ঐ:"o",ও:"o",ঔ:"o" };
+const clean = (s) => String(s || "").normalize("NFC").toLowerCase().replace(/t[\s-]+shirt/g, "tshirt").replace(/টি[\s-]*শার্ট/g, "টিশার্ট");
+const words = (s) => clean(s).split(/[^a-z0-9\u0980-\u09ff]+/).filter(Boolean);
+// উচ্চারণের কঙ্কাল: "ফর্মাল" ও "formal" দুটোই "frml"
+function sound(w) {
+  let s = /[\u0980-\u09ff]/.test(w)
+    ? [...w.normalize("NFD").replace(/য\u09bc/g, "").replace(/([ডঢ])\u09bc/g, "র")].map((c) => BN[c] || "").join("")
+    : w.replace(/ph/g, "f").replace(/sh/g, "s").replace(/ch/g, "C").replace(/c(?=[eiy])/g, "s").replace(/[cq]/g, "k").replace(/([kgtdbj])h/g, "$1").replace(/v/g, "b").replace(/z/g, "j").replace(/x/g, "ks");
+  if (/^[aeiou]/.test(s)) s = "a" + s.slice(1);
+  return (s[0] || "") + s.slice(1).replace(/[aeiouwy]/g, "").replace(/(.)\1+/g, "$1");
+}
+// এক অক্ষরের ভুল (বাদ, বেশি, বদল বা উল্টো)
+function near(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+function wordHit(q, t) {
+  if (t.startsWith(q)) return true;
+  const a = sound(q), b = sound(t);
+  if (q.length < 2 || !a) return false;
+  if (a.length >= 3 && b.startsWith(a)) return true;
+  if (a === b && a.length >= 2) return true;
+  return q.length >= 4 && t.length >= 4 && /^[a-z]+$/.test(q + t) && near(q, t);
+}
+function smartMatch(p, query) {
+  const text = words(`${p.name} ${p.category}`);
+  return words(query).every((q) => {
+    const alts = [q];
+    SYN.forEach((g) => { if (g.some((m) => m === q || (q.length >= 3 && m.startsWith(q)))) alts.push(...g); });
+    return alts.some((a) => text.some((t) => wordHit(clean(a), t)));
+  });
+}
 function filteredList() {
   const q = state.q.trim().toLowerCase();
   let list = allProducts;
   if (state.wish) list = list.filter((p) => wishlist.has(p.id));
   if (state.cat !== "all") list = list.filter((p) => p.category === state.cat);
-  if (q) list = list.filter((p) => (p.name || "").toLowerCase().includes(q));
+  if (q) list = list.filter((p) => smartMatch(p, q));
   return list;
 }
 const isFiltering = () => state.cat !== "all" || !!state.q.trim() || state.wish;
@@ -1673,6 +1710,26 @@ $("#searchInput").addEventListener("input", (e) => {
   }
   syncChrome(); render();
 });
+const sugBox = document.createElement("div");
+sugBox.className = "sug"; sugBox.hidden = true; $("#searchForm").append(sugBox);
+const recentGet = () => { try { return JSON.parse(localStorage.getItem("recentSearch")) || []; } catch { return []; } };
+function recentAdd(q) { if (q.trim().length < 2) return; try { localStorage.setItem("recentSearch", JSON.stringify([q.trim(), ...recentGet().filter((x) => x !== q.trim())].slice(0, 5))); } catch {} }
+function showSug() {
+  const q = $("#searchInput").value.trim();
+  const rows = q
+    ? allProducts.filter((p) => smartMatch(p, q)).slice(0, 6).map((p) => `<button type="button" data-q="${esc(p.name)}"><img src="${esc(p.imageUrl)}" alt=""><span>${esc(p.name)}</span><b>৳${fmt(p.price)}</b></button>`)
+    : recentGet().map((x) => `<button type="button" data-q="${esc(x)}"><span>🕘 ${esc(x)}</span></button>`);
+  sugBox.innerHTML = rows.join(""); sugBox.hidden = !rows.length;
+}
+$("#searchInput").addEventListener("input", showSug);
+$("#searchInput").addEventListener("focus", showSug);
+sugBox.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-q]"); if (!b) return;
+  const i = $("#searchInput"); i.value = b.dataset.q; i.dispatchEvent(new Event("input"));
+  $("#searchForm").requestSubmit();
+});
+document.addEventListener("click", (e) => { if (!e.target.closest("#searchForm")) sugBox.hidden = true; });
+$("#searchForm").addEventListener("submit", () => { recentAdd($("#searchInput").value); sugBox.hidden = true; });
 $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); scrollToProducts(); $("#searchInput").blur(); closeMobileSearch(); });
 
 /* ---------- মোবাইল সার্চ টগল (গোল আইকন) ---------- */
