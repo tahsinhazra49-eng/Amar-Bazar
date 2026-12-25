@@ -683,6 +683,7 @@ textarea.input{resize:vertical;min-height:70px}
 .ci div{flex:1;min-width:0}.ci b{color:#e8590c}.ci button{border:0;background:none;color:#c62828;font-size:20px;padding:6px}
 <style>.sug{position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;color:#111;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);max-height:60vh;overflow:auto}.sug button{display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;border:0;border-bottom:1px solid #eee;background:none;color:inherit;font:inherit;text-align:left}.sug img{width:36px;height:36px;object-fit:cover;border-radius:6px}.sug span{flex:1}</style>
 </style>
+<style>.search .sug button{position:static;width:100%;height:auto;min-height:46px;border-radius:0;display:flex;place-items:normal;font-size:14px}.search .sug{margin:0 16px}@media(min-width:900px){.search .sug{margin:6px 0 0}}.sug[hidden]{display:none}</style>
 </head>
 
 <body>
@@ -1700,37 +1701,44 @@ document.addEventListener("error", (e) => {
 /* ==========================================================================
    Search
    ========================================================================== */
+// টাইপ করার সময় শুধু সাজেশন; খালি করলে আগের ফিল্টার উঠে যাবে
 $("#searchInput").addEventListener("input", (e) => {
-  const had = !!state.q.trim();
-  state.q = e.target.value;
-  state.wish = false; state.showAll = false;
-  if (!had && state.q.trim()) {
-    const top = $("#products").getBoundingClientRect().top;
-    if (top > innerHeight * 0.7 || top < 0) scrollToProducts();
-  }
-  syncChrome(); render();
+  if (e.target.value.trim() || !state.q) return;
+  state.q = ""; syncChrome(); render();
 });
 const sugBox = document.createElement("div");
 sugBox.className = "sug"; sugBox.hidden = true; $("#searchForm").append(sugBox);
 const recentGet = () => { try { return JSON.parse(localStorage.getItem("recentSearch")) || []; } catch { return []; } };
 function recentAdd(q) { if (q.trim().length < 2) return; try { localStorage.setItem("recentSearch", JSON.stringify([q.trim(), ...recentGet().filter((x) => x !== q.trim())].slice(0, 5))); } catch {} }
-function showSug() {
-  const q = $("#searchInput").value.trim();
-  const rows = q
-    ? allProducts.filter((p) => smartMatch(p, q)).slice(0, 6).map((p) => `<button type="button" data-q="${esc(p.name)}"><img src="${esc(p.imageUrl)}" alt=""><span>${esc(p.name)}</span><b>৳${fmt(p.price)}</b></button>`)
-    : recentGet().map((x) => `<button type="button" data-q="${esc(x)}"><span>🕘 ${esc(x)}</span></button>`);
+function drawSug() {
+  const q = clean($("#searchInput").value.trim());
+  const btn = (val, html) => `<button type="button" data-q="${esc(val)}">${html}</button>`;
+  let rows;
+  if (!q) rows = recentGet().map((x) => btn(x, `<span>🕘 ${esc(x)}</span>`));
+  else {
+    const terms = SYN.filter((g) => g.some((m) => clean(m).startsWith(q)) && allProducts.some((p) => smartMatch(p, g[0])))
+      .slice(0, 4).map((g) => btn(g[0], `<span>🔍 ${esc(g[0])} <small>${esc(g.find((m) => /[\u0980-\u09ff]/.test(m)) || "")}</small></span>`));
+    const items = allProducts.filter((p) => smartMatch(p, q)).slice(0, 6)
+      .map((p) => btn(p.name, `<img src="${esc(p.imageUrl)}" alt=""><span>${esc(p.name)}</span><b>৳${fmt(p.price)}</b>`));
+    rows = [...terms, ...items];
+    if (!rows.length) rows = [btn(q, `<span>🔍 "${esc(q)}" খুঁজুন</span>`)];
+  }
   sugBox.innerHTML = rows.join(""); sugBox.hidden = !rows.length;
+}
+function showSug() {
+  drawSug();
+  ensureAll().then(() => { if (document.activeElement === $("#searchInput")) drawSug(); }).catch(() => {});
 }
 $("#searchInput").addEventListener("input", showSug);
 $("#searchInput").addEventListener("focus", showSug);
 sugBox.addEventListener("click", (e) => {
   const b = e.target.closest("[data-q]"); if (!b) return;
-  const i = $("#searchInput"); i.value = b.dataset.q; i.dispatchEvent(new Event("input"));
+  const i = $("#searchInput"); i.value = b.dataset.q;
   $("#searchForm").requestSubmit();
 });
 document.addEventListener("click", (e) => { if (!e.target.closest("#searchForm")) sugBox.hidden = true; });
 $("#searchForm").addEventListener("submit", () => { recentAdd($("#searchInput").value); sugBox.hidden = true; });
-$("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); scrollToProducts(); $("#searchInput").blur(); closeMobileSearch(); });
+$("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); state.q = $("#searchInput").value.trim(); state.cat = "all"; state.wish = false; state.showAll = false; syncChrome(); render(); scrollToProducts(); $("#searchInput").blur(); closeMobileSearch(); });
 
 /* ---------- মোবাইল সার্চ টগল (গোল আইকন) ---------- */
 function closeMobileSearch() {
